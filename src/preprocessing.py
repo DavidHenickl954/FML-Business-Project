@@ -5,6 +5,11 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.compose import ColumnTransformer
 
+UNKNOWN_COLUMNS = [
+    "workclass",
+    "occupation",
+    "native-country",
+]
 
 def load_data(filepath: str):
     return pd.read_csv(filepath)
@@ -37,3 +42,55 @@ def train_test(X, y, test_size=0.2, random_state=42):
         random_state=random_state,
         stratify=y
     )
+
+def remove_duplicates(df):
+    return df.drop_duplicates().reset_index(drop=True)
+
+
+def replace_unknowns(df):
+
+    df = df.copy()
+
+    for col in UNKNOWN_COLUMNS:
+        if col in df.columns:
+            df[col] = df[col].replace("?", "Unknown")
+
+    return df
+
+
+def remove_institute(df):
+
+    if "institute" in df.columns:
+        return df.drop(columns=["institute"])
+
+    return df
+
+
+def log_transform(df):
+
+    df = df.copy()
+
+    for col in ["capital-gain", "capital-loss"]:
+
+        if col in df.columns:
+            df[col] = np.log1p(df[col])
+
+    return df
+
+def encode_income(df):
+
+    df = df.copy()
+
+    df["income"] = (
+        df["income"]
+        .astype(str)
+        .str.strip()
+        .map({
+            "<=50K": 0,
+            ">50K": 1,
+            "<=50K.": 0,
+            ">50K.": 1,
+        })
+    )
+
+    return df

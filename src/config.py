@@ -1,0 +1,18 @@
+RANDOM_STATE = 42
+
+TEST_SIZE = 0.2
+
+ROUNDS = 10
+
+LOCAL_EPOCHS = 1
+
+LEARNING_RATE = 0.01
+
+CLIENTS = [2, 5, 10, 20]
+
+FEDPROX_MU = 0.01
+
+FAIRNESS_COLUMNS = [
+    "gender",
+    "race",
+]

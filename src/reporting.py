@@ -1,20 +1,29 @@
-# reporting.py
-
 import pandas as pd
 
 
-def create_results_table(results):
+def create_results_table(
+    rows
+):
+    return pd.DataFrame(rows)
 
-    return pd.DataFrame(results)
 
+def create_bank_comparison_table(
+    results
+):
 
-def save_results(results, filename):
-
-    df = pd.DataFrame(results)
-
-    df.to_csv(
-        filename,
-        index=False
+    return pd.DataFrame(
+        results
+    ).sort_values(
+        ["bank", "model"]
     )
 
-    return df
+
+def save_csv(
+    df,
+    path
+):
+
+    df.to_csv(
+        path,
+        index=False,
+    )

@@ -1,26 +1,40 @@
-# visualization.py
-
 import matplotlib.pyplot as plt
+import seaborn as sns
 
 
-def plot_metric(
-    rounds,
-    values,
-    metric_name
+def plot_fl_metric(
+    history,
+    metric="accuracy"
 ):
 
-    plt.figure(figsize=(8, 5))
+    rounds = []
+    values = []
+
+    for r, v in history.metrics_distributed[
+        metric
+    ]:
+        rounds.append(r)
+        values.append(v)
 
     plt.plot(
         rounds,
         values,
-        marker="o"
+        marker="o",
     )
 
-    plt.title(metric_name)
     plt.xlabel("Round")
-    plt.ylabel(metric_name)
-
+    plt.ylabel(metric)
     plt.grid(True)
+    plt.show()
+
+
+def plot_bank_comparison(df):
+
+    sns.barplot(
+        data=df,
+        x="bank",
+        y="auc",
+        hue="model",
+    )
 
     plt.show()
