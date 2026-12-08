@@ -1,8 +1,15 @@
-# fl.py
-from typing import Dict, List, Tuple
+from types import SimpleNamespace
 
 import flwr as fl
 import numpy as np
+
+from flwr.client import ClientApp
+from flwr.server import (
+    ServerApp,
+    ServerAppComponents,
+    ServerConfig,
+)
+from flwr.simulation import run_simulation
 
 from sklearn.linear_model import SGDClassifier
 from sklearn.metrics import (
@@ -245,50 +252,189 @@ def run_fedavg(
     fraction_fit=1.0,
 ):
 
-    # build clients
+    # --------------------------------------------------
+    # Create clients
+    # --------------------------------------------------
+
     clients = []
 
     for idx in partitions:
 
-        client = SklearnClient(
-            X_train=X_train[idx],
-            y_train=y_train[idx],
-            X_test=X_test,
-            y_test=y_test,
-            local_epochs=local_epochs,
+        clients.append(
+            SklearnClient(
+                X_train=X_train[idx],
+                y_train=y_train[idx],
+                X_test=X_test,
+                y_test=y_test,
+                local_epochs=local_epochs,
+            )
         )
 
-        clients.append(client)
+    # --------------------------------------------------
+    # Metrics storage
+    # --------------------------------------------------
 
-    # --------------------------------------------------------
-    # Flower client function
-    # --------------------------------------------------------
+    metrics_history = {
+        "accuracy": [],
+        "balanced_accuracy": [],
+        "f1": [],
+        "roc_auc": [],
+    }
+
+    # --------------------------------------------------
+    # Evaluation Function
+    # --------------------------------------------------
+
+    def evaluate_fn(
+        server_round,
+        parameters,
+        config,
+    ):
+
+        model = get_model()
+
+        model.partial_fit(
+            X_test[:2],
+            y_test[:2],
+            classes=np.array([0, 1]),
+        )
+
+        model.coef_ = parameters[0]
+        model.intercept_ = parameters[1]
+        model.classes_ = np.array([0, 1])
+
+        pred = model.predict(X_test)
+        prob = model.predict_proba(X_test)[:, 1]
+
+        acc = accuracy_score(
+            y_test,
+            pred,
+        )
+
+        bal_acc = balanced_accuracy_score(
+            y_test,
+            pred,
+        )
+
+        f1 = f1_score(
+            y_test,
+            pred,
+        )
+
+        auc = roc_auc_score(
+            y_test,
+            prob,
+        )
+
+        metrics_history["accuracy"].append(
+            (server_round, float(acc))
+        )
+
+        metrics_history[
+            "balanced_accuracy"
+        ].append(
+            (server_round, float(bal_acc))
+        )
+
+        metrics_history["f1"].append(
+            (server_round, float(f1))
+        )
+
+        metrics_history["roc_auc"].append(
+            (server_round, float(auc))
+        )
+
+        return 0.0, {
+            "accuracy": float(acc),
+            "balanced_accuracy": float(
+                bal_acc
+            ),
+            "f1": float(f1),
+            "roc_auc": float(auc),
+        }
+
+    # --------------------------------------------------
+    # Client factory
+    # --------------------------------------------------
 
     def client_fn(context):
 
-        cid = int(context.node_config["partition-id"])
+        cid = int(
+            context.node_config[
+                "partition-id"
+            ]
+        )
 
-        return clients[cid]
+        return clients[cid].to_client()
 
-    strategy = create_strategy(
-        fraction_fit=fraction_fit,
-        min_clients=len(clients),
+    client_app = ClientApp(
+        client_fn=client_fn
     )
 
-    backend_config = {
-        "client_resources": {
-            "num_cpus": 1,
-        }
-    }
+    # --------------------------------------------------
+    # Strategy
+    # --------------------------------------------------
 
-    history = fl.simulation.run_simulation(
-        client_fn=client_fn,
+    strategy = fl.server.strategy.FedAvg(
+
+        fraction_fit=fraction_fit,
+
+        fraction_evaluate=1.0,
+
+        min_fit_clients=len(clients),
+
+        min_evaluate_clients=len(clients),
+
+        min_available_clients=len(clients),
+
+        evaluate_fn=evaluate_fn,
+    )
+
+    # --------------------------------------------------
+    # Server
+    # --------------------------------------------------
+
+    def server_fn(context):
+
+        return ServerAppComponents(
+            strategy=strategy,
+
+            config=ServerConfig(
+                num_rounds=rounds
+            ),
+        )
+
+    server_app = ServerApp(
+        server_fn=server_fn
+    )
+
+    # --------------------------------------------------
+    # Run Simulation
+    # --------------------------------------------------
+
+    run_simulation(
+
+        server_app=server_app,
+
+        client_app=client_app,
+
         num_supernodes=len(clients),
-        config=fl.server.ServerConfig(
-            num_rounds=rounds
-        ),
-        strategy=strategy,
-        backend_config=backend_config,
+
+        backend_config={
+            "client_resources": {
+                "num_cpus": 1,
+            }
+        },
+    )
+
+    # --------------------------------------------------
+    # Build history-like object
+    # --------------------------------------------------
+
+    history = SimpleNamespace()
+
+    history.metrics_distributed = (
+        metrics_history
     )
 
     return history
