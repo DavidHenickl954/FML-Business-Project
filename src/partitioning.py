@@ -17,13 +17,16 @@ def iid_partition(
 
 def age_partition(
     age_series,
-    n_clients
+    n_clients,
 ):
-    sorted_idx = age_series.sort_values().index.values
+
+    positions = np.argsort(
+        age_series.to_numpy()
+    )
 
     return np.array_split(
-        sorted_idx,
-        n_clients
+        positions,
+        n_clients,
     )
 
 def label_skew_partition(
