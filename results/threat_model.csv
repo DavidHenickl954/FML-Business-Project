@@ -1,0 +1,5 @@
+Threat,Risk,Mitigation
+Data breach,High,Federated learning
+Gradient leakage,Medium,Secure aggregation
+Model poisoning,Medium,Robust aggregation
+Membership inference,Medium,Differential privacy
