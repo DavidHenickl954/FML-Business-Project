@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Umgebung
+.venv/
+venv/
+.env
+.venv312
+nenv312/
+
+# Ergebnisse und Logs
+runs/
+wandb/
+*.log
+
+# Flower / Ray
+.flwr/
+ray_results/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Archive
+*.zip
