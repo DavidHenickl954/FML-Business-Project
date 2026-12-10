@@ -1,7 +1,0 @@
-Criterion,Centralized,Federated
-Raw customer data shared,Yes,No
-Central data storage,Yes,No
-Single breach exposure,High,Lower
-Model update exposure,Low,Medium
-GDPR friendliness,Medium,High
-Cross-bank collaboration,Good,Excellent

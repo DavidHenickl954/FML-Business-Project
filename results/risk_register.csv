@@ -1,5 +1,0 @@
-Risk,Likelihood,Mitigation
-Gradient leakage,Medium,Secure aggregation
-Model poisoning,Medium,Robust aggregation
-Client dropout,Low,Client monitoring
-Non-IID drift,High,FedProx
