@@ -1,0 +1,4 @@
+Approach,Accuracy,Privacy
+Centralized,0.8402096776925292,2
+Federated IID,0.8398540047084329,5
+Federated Non-IID,0.8394559897024203,5
