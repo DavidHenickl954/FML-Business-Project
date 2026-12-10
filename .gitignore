@@ -126,16 +126,6 @@ flower_logs/
 # Simulation checkpoints
 checkpoints/
 
-# ==========================
-# Data
-# ==========================
-
-# Keep directory structure
-data/*
-!data/.gitkeep
-
-# If datasets should be versioned,
-# remove the above two lines
 
 # ==========================
 # Secrets
