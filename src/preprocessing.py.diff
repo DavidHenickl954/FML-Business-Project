@@ -1,0 +1,9 @@
+--- /home/user/repo/src/preprocessing.py	2026-12-10 09:19:12.174463852 +0000
++++ preprocessing.py	2026-12-10 09:26:28.334252055 +0000
+@@ -1,5 +1,6 @@
+ # preprocessing.py
+ 
++import numpy as np
+ import pandas as pd
+ from sklearn.model_selection import train_test_split
+ from sklearn.preprocessing import OneHotEncoder, StandardScaler
