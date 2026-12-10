@@ -1,29 +1,155 @@
+# ==========================
 # Python
-__pycache__/
-*/__pycache__/
-*.py[cod]
-.ipynb_checkpoints/
+# ==========================
 
-# Umgebung
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Compiled extensions
+*.so
+
+# Distribution
+build/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# ==========================
+# Virtual Environments
+# ==========================
+
 .venv/
 venv/
-.env
+env/
+ENV/
 
-# Ergebnisse und Logs
-results/
-runs/
-wandb/
-*.log
+# Conda
+.conda/
+conda-env/
 
-# Flower / Ray
-.flwr/
-ray_results/
+# ==========================
+# Jupyter
+# ==========================
 
-# Editor / OS
+.ipynb_checkpoints/
+
+# Jupyter runtime
+*.nbconvert.ipynb
+
+# ==========================
+# IDE
+# ==========================
+
 .vscode/
 .idea/
+
+*.iml
+
+# ==========================
+# OS Files
+# ==========================
+
 .DS_Store
 Thumbs.db
+desktop.ini
 
-# Archive
-*.zip
+# ==========================
+# Logs
+# ==========================
+
+*.log
+logs/
+
+# ==========================
+# Test & Coverage
+# ==========================
+
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# ==========================
+# Project Outputs
+# ==========================
+
+results/
+outputs/
+artifacts/
+
+# Generated reports
+*.pdf
+
+# Generated images
+*.png
+*.jpg
+*.jpeg
+*.svg
+
+# Generated presentations
+*.pptx
+
+# ==========================
+# Model Files
+# ==========================
+
+*.pkl
+*.pickle
+*.joblib
+*.h5
+*.keras
+*.onnx
+
+models/
+
+# ==========================
+# Flower / FL
+# ==========================
+
+ray_results/
+flower_logs/
+
+# Ray temporary files
+/tmp/ray/
+
+# Simulation checkpoints
+checkpoints/
+
+# ==========================
+# Data
+# ==========================
+
+# Keep directory structure
+data/*
+!data/.gitkeep
+
+# If datasets should be versioned,
+# remove the above two lines
+
+# ==========================
+# Secrets
+# ==========================
+
+.env
+.env.*
+secrets.json
+credentials.json
+
+# ==========================
+# Misc
+# ==========================
+
+*.bak
+*.tmp
+*.swp
