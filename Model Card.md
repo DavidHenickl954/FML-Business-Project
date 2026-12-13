@@ -3,11 +3,12 @@
 # Federated Income Prediction Model for Collaborative Banking
 
 **Model Version:** 1.0  
-**Date:** DD.MM.2026  
+**Date:** 13.12.2026  
 **Project:** Federated Machine Learning PoC for Banking Collaboration  
 **Author:** Henickl David  
-**Framework:** Flower (FedAvg)  
+**Framework:** Flower 1.46 (FedAvg), scikit-learn  
 **Institution:** FH St. Pölten  
+**Code / results:** branch `Redesign01`, notebooks 01–08, `results/*.csv`
 
 ---
 
@@ -54,13 +55,18 @@ Human oversight is required for any operational deployment.
 
 ## Data Source
 
-Adult Census Income Dataset (synthetic banking scenario)
+Synthetic data generated with a GAN (Generative Adversarial Network) on the basis of the Adult Census Income dataset, provided as a synthetic banking scenario.
 
-The dataset was partitioned into three simulated banks:
+The dataset was provided already split into three cooperating banks:
 
-- Bank A
-- Bank B
-- Bank C
+| Bank | Raw records | After removing duplicates | Share income >50K |
+|------|------------:|--------------------------:|------------------:|
+| Bank A | 226,456 | 172,227 | 35.8 % |
+| Bank B | 402,923 | 277,678 | 23.1 % |
+| Bank C | 170,620 | 140,525 | 18.3 % |
+| **Total** | **800,000** | **590,430** | **25.7 %** |
+
+The banks differ mainly in education level (Bank A: mostly academics, Bank C: mostly lower education), so the data is **not** identically distributed across banks (non-IID).
 
 ---
 
@@ -75,12 +81,15 @@ The dataset was partitioned into three simulated banks:
 
 ## Features
 
+13 input features. The column `institute` (bank name) is **removed** before training, so the model cannot simply learn "which bank" a customer belongs to.
+
 ### Demographic
 
 - age
 - gender
 - race
 - marital-status
+- relationship
 
 ### Educational
 
@@ -110,11 +119,14 @@ The following preprocessing steps were applied:
 
 ### Duplicate Removal
 
-Exact duplicates were removed to prevent data leakage between training and test sets.
+Exact duplicates were removed to prevent data leakage between training and test sets:
+
+- 209,569 duplicates within the banks (A: 54,229, B: 125,245, C: 30,095)
+- additionally 59,213 duplicates across banks for the pooled experiments (notebooks 02–06), leaving 531,217 customers
 
 ### Missing Values
 
-Unknown entries (`?`) were replaced with:
+Unknown entries (`?`) in workclass, occupation and native-country were replaced with:
 
 ```text
 Unknown
@@ -136,6 +148,12 @@ Numerical features were standardized using:
 StandardScaler
 ```
 
+After encoding, the model works with 107 numeric input columns.
+
+### Train/Test Split
+
+80 % training, 20 % test, stratified by income, `random_state=42`. In the real-bank setup (notebook 08) each bank is split separately, so every bank keeps its own test set.
+
 ---
 
 # 3. Federated Learning Setup
@@ -152,25 +170,25 @@ FedAvg
 ## Framework
 
 ```text
-Flower
+Flower 1.46 (simulation mode)
 ```
 
 ---
 
 ## Client Structure
 
-| Client | Description |
-|----------|-----------|
-| Bank A | Large bank |
-| Bank B | Large bank |
-| Bank C | Large bank |
+| Client | Training customers | Test customers | Description |
+|----------|-----------:|-----------:|-----------|
+| Bank A | 137,781 | 34,446 | Medium-sized bank, highest income share (35.8 %) |
+| Bank B | 222,142 | 55,536 | Largest bank (≈ 47 % of all customers) |
+| Bank C | 112,420 | 28,105 | Smallest bank, lowest income share (18.3 %) |
 
 Additional experiments included:
 
-- IID client partitioning
-- Age-based non-IID partitioning
-- Label-skew non-IID partitioning
-- Small-bank scenario (500 customers)
+- IID client partitioning (2, 5, 10, 20 clients)
+- Age-based non-IID partitioning (10 clients)
+- Label-skew non-IID partitioning (10 clients)
+- Small-bank scenario (Bank C with only 500 customers)
 
 ---
 
@@ -179,7 +197,7 @@ Additional experiments included:
 | Parameter | Value |
 |------------|---------|
 | Local Epochs | 1 |
-| Learning Rate | 0.01 |
+| Learning Rate | 0.01 (constant) |
 | Rounds | 10 |
 | Aggregation | FedAvg |
 
@@ -264,50 +282,93 @@ Measures ranking quality independent of classification threshold.
 
 # 6. Results
 
+Reference point: a naive model that always predicts `<=50K` reaches 74.1 % accuracy but finds no high-income customer at all (Recall 0, ROC-AUC 0.500).
+
 ## Centralized Logistic Regression
+
+All data pooled in one place (notebook 02, 106,244 test customers).
 
 | Metric | Value |
 |---------|---------|
-| Accuracy | INSERT RESULT |
-| Balanced Accuracy | INSERT RESULT |
-| Precision | INSERT RESULT |
-| Recall | INSERT RESULT |
-| F1 | INSERT RESULT |
-| ROC-AUC | INSERT RESULT |
+| Accuracy | 0.839 |
+| Balanced Accuracy | 0.758 |
+| Precision | 0.735 |
+| Recall | 0.590 |
+| F1 | 0.654 |
+| ROC-AUC | 0.893 |
+
+For comparison, the best centralized model (Gradient Boosting) reached ROC-AUC 0.915 and F1 0.699, but cannot be trained with FedAvg in its current form.
 
 ---
 
 ## Federated Learning (IID)
 
+10 clients with equally distributed data, same test set as above (notebook 03).
+
 | Metric | Value |
 |---------|---------|
-| Accuracy | INSERT RESULT |
-| Balanced Accuracy | INSERT RESULT |
-| Precision | INSERT RESULT |
-| Recall | INSERT RESULT |
-| F1 | INSERT RESULT |
-| ROC-AUC | INSERT RESULT |
+| Accuracy | 0.838 |
+| Balanced Accuracy | 0.751 |
+| Precision | 0.746* |
+| Recall | 0.570* |
+| F1 | 0.646 |
+| ROC-AUC | 0.892 |
+
+\* Derived from the stored Accuracy, Balanced Accuracy and the known test class shares (cross-checked against the stored F1).
+
+With 2, 5, 10 and 20 clients ROC-AUC stays at 0.892 (differences below 0.001): the number of clients has practically no effect.
+
+### Non-IID partitioning (notebook 04)
+
+| Scenario | Accuracy | Balanced Accuracy | F1 | ROC-AUC |
+|----------|---------:|------------------:|---:|--------:|
+| IID | 0.838 | 0.751 | 0.646 | 0.892 |
+| Age Non-IID | 0.831 | 0.779 | 0.673 | 0.891 |
+| Label Non-IID | 0.837 | 0.728 | 0.615 | 0.892 |
 
 ---
 
 ## Federated Learning (Real Banks)
 
-| Metric | Value |
-|---------|---------|
-| Accuracy | INSERT RESULT |
-| Balanced Accuracy | INSERT RESULT |
-| Precision | INSERT RESULT |
-| Recall | INSERT RESULT |
-| F1 | INSERT RESULT |
-| ROC-AUC | INSERT RESULT |
+Bank A, B and C as the three FL clients, each evaluated on its own test set (notebook 08).
+
+| Metric | Bank A | Bank B | Bank C | Mean |
+|---------|-------:|-------:|-------:|-----:|
+| Accuracy | 0.812 | 0.840 | 0.870 | 0.841 |
+| Balanced Accuracy | 0.792* | 0.722* | 0.715* | 0.743* |
+| Precision | 0.747* | 0.719* | 0.724* | 0.730* |
+| Recall | 0.720 | 0.504 | 0.470 | 0.565 |
+| F1 | 0.733 | 0.593 | 0.570 | 0.632 |
+| ROC-AUC | 0.889 | 0.885 | 0.900 | 0.891 |
+
+\* Derived from the stored Accuracy, Recall and F1 per bank.
+
+Comparison on the same test sets (ROC-AUC):
+
+| Training | Bank A | Bank B | Bank C |
+|----------|-------:|-------:|-------:|
+| Local (own bank only) | 0.889 | 0.886 | 0.900 |
+| Centralized (all data pooled) | 0.889 | 0.886 | 0.900 |
+| Federated (FedAvg) | 0.889 | 0.885 | 0.900 |
+
+---
+
+## Small-Bank Scenario
+
+Bank C reduced to only 500 customers, evaluated on Bank C's test set, 3 random repetitions (notebook 08).
+
+| Training | Accuracy | Recall | F1 | ROC-AUC |
+|----------|---------:|-------:|---:|--------:|
+| Local, 500 customers only | 0.858 | 0.465 | 0.543 | 0.877 (0.870–0.883) |
+| Federated with Bank A and B | 0.870 | 0.454 | 0.561 | 0.899 |
 
 ---
 
 ## Main Finding
 
-Federated Learning achieved performance very close to centralized training while keeping customer records local.
+Federated Learning achieved performance practically identical to centralized training (ROC-AUC 0.891 vs. 0.893) while keeping customer records local. Non-IID data (age, label skew, real banks) reduced ROC-AUC by at most 0.002.
 
-Performance degradation under realistic bank distributions was small.
+For banks of the size of A, B and C, a model trained on the bank's own data is already as good as the federated model. The clear benefit of FL appears for **small banks**: with only 500 customers, joining the federation raises ROC-AUC from about 0.877 to 0.899.
 
 ---
 
@@ -340,13 +401,23 @@ Proportion classified as income >50K.
 
 The model identified high-income customers more reliably in some demographic groups than others.
 
-Example:
+Federated model, real banks, gender (notebook 08):
+
+| Bank | Recall Men | Recall Women | Gap (Equal Opportunity Difference) | Predicted >50K Men | Predicted >50K Women |
+|------|----------:|-------------:|------:|------:|------:|
+| Bank A | 75.5 % | 59.0 % | 16.5 pp | 44.0 % | 16.8 % |
+| Bank B | 52.8 % | 40.6 % | 12.2 pp | 22.1 % | 6.7 % |
+| Bank C | 48.6 % | 39.3 % | 9.3 pp | 15.8 % | 4.6 % |
+
+(pp = percentage points)
+
+Race shows a similar pattern, e.g. Bank A: Recall White 72.7 % vs. Black 60.2 %.
 
 ```text
 Recall(Men) > Recall(Women)
 ```
 
-The fairness gap was visible in both centralized and federated models.
+The fairness gap was measured on the federated model. Because local, centralized and federated models perform almost identically, a similar gap is expected for all of them; it originates from the data, not from FL.
 
 ---
 
@@ -354,7 +425,7 @@ The fairness gap was visible in both centralized and federated models.
 
 - Retrain without gender
 - Retrain without race
-- Examine proxy variables
+- Examine proxy variables (e.g. relationship "Wife"/"Husband" carries gender information)
 - Introduce fairness monitoring during deployment
 
 ---
@@ -369,13 +440,20 @@ The model provides feature-level explanations through logistic regression coeffi
 
 ## Most Influential Features
 
-Typical important features included:
+Largest coefficients of the federated model (notebook 08):
 
-- capital-gain
-- marital-status
-- occupation
-- educational-num
-- hours-per-week
+| Feature | Weight | Effect on P(>50K) |
+|---------|-------:|-------------------|
+| capital-gain | +2.87 | increases |
+| marital-status = Married-civ-spouse | +1.43 | increases |
+| marital-status = Married-AF-spouse | +0.85 | increases |
+| occupation = Priv-house-serv | −0.85 | decreases |
+| relationship = Own-child | −0.82 | decreases |
+| relationship = Wife | +0.81 | increases |
+| marital-status = Never-married | −0.81 | decreases |
+| occupation = Exec-managerial | +0.75 | increases |
+
+Several native-country values also have large weights (e.g. France +0.83, Columbia −0.77); these are based on very small groups and should be interpreted with caution.
 
 ---
 
@@ -472,21 +550,23 @@ Malicious participants may manipulate updates.
 - Secure Aggregation not implemented
 - Differential Privacy not implemented
 - Simulation performed on a single machine
-- Shared preprocessing pipeline
+- Shared preprocessing pipeline (the encoder is fitted on the combined training data; in a real deployment the banks must agree on categories and scaling beforehand)
+- Only a linear model is federated; Gradient Boosting (ROC-AUC 0.915) was only trained centrally
 
 ---
 
 ## Data
 
-- Synthetic banking scenario
+- Synthetic banking scenario (GAN-generated)
 - Only three participating banks
 - Adult dataset may not represent real banking populations
+- Many exact duplicates in the raw data (≈ 26 %), typical for GAN-generated data
 
 ---
 
 ## Fairness
 
-Observed demographic disparities require further investigation before deployment.
+Observed demographic disparities (up to 16.5 percentage points recall gap between men and women) require further investigation before deployment.
 
 ---
 
@@ -570,7 +650,7 @@ The following metrics should be monitored continuously:
 
 The Federated Learning solution successfully demonstrated that collaborative model training across institutions is possible without sharing raw customer records.
 
-The model achieved performance close to centralized training and represents a viable approach for privacy-sensitive collaboration between banks.
+The model achieved performance practically identical to centralized training (ROC-AUC 0.891 vs. 0.893). The strongest business case is for smaller institutions: a bank with only 500 customers improves from ROC-AUC 0.877 to 0.899 by joining the federation.
 
 For production deployment, Secure Aggregation, Differential Privacy, and fairness monitoring should be added before operational use.
 
@@ -580,4 +660,4 @@ For production deployment, Secure Aggregation, Differential Privacy, and fairnes
 
 | Version | Date | Description |
 |-----------|------------|-------------|
-| 1.0 | DD.MM.2026 | Initial project release |
+| 1.0 | 13.12.2026 | Initial project release (results from notebooks 01–08) |
