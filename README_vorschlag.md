@@ -30,8 +30,8 @@ Notebooks in dieser Reihenfolge mit „Run All“ starten:
 | 04 | FL Non-IID | FedAvg mit extrem ungleichen Clients | 2 Min. |
 | 05 | Privacy & Security | Bedrohungsmodell, DSGVO, Risiken | < 1 Min. |
 | 06 | Hyperparameter | lokale Epochen, Client-Anteil, Runden | 3 Min. |
-| 08 | FL Real Banks | Bank A/B/C als Clients, kleine Bank, Fairness | 2 Min. |
-| 07 | Final Recommendation | Zusammenfassung und Empfehlung | < 1 Min. |
+| 07 | FL Real Banks | Bank A/B/C als Clients, kleine Bank, Fairness | 2 Min. |
+| 08 | Final Recommendation | Zusammenfassung und Empfehlung | < 1 Min. |
 
 Ergebnisse landen in `results/`.
 
