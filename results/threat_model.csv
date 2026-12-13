@@ -1,5 +1,6 @@
 Threat,Risk,Mitigation
-Data breach,High,Federated learning
-Gradient leakage,Medium,Secure aggregation
-Model poisoning,Medium,Robust aggregation
+Data breach at central storage,High (central) / Low (FL),Federated learning: data stays at each bank
+Gradient leakage / model inversion,Medium,Secure aggregation
+Model poisoning,Medium,"Robust aggregation, client authentication"
 Membership inference,Medium,Differential privacy
+Unfair model (bias),Medium,Fairness monitoring per group (see notebook 08)

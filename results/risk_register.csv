@@ -1,5 +1,6 @@
 Risk,Likelihood,Mitigation
 Gradient leakage,Medium,Secure aggregation
-Model poisoning,Medium,Robust aggregation
-Client dropout,Low,Client monitoring
-Non-IID drift,High,FedProx
+Model poisoning,Medium,"Robust aggregation, client authentication"
+Client dropout,Low,Monitoring; FL works with 50% participation (nb 06)
+Non-IID drift,Low,Monitor per-bank metrics; FedProx as fallback
+Unfair predictions (gender gap),High,"Fairness monitoring, threshold review, retest without gender/race"

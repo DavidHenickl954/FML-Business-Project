@@ -1,4 +1,4 @@
-Approach,Accuracy,Privacy
-Centralized,0.8402096776925292,2
-Federated IID,0.8398540047084329,5
-Federated Non-IID,0.8394559897024203,5
+Approach,AUC,Privacy
+Centralized LR,0.8929995796220238,2
+FL real banks (FedAvg),0.8912955333872957,4
+FL + SecAgg + DP (target),,5

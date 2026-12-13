@@ -1,6 +1,7 @@
 Aspect,Score
-Privacy,5
-Compliance,5
+Privacy,4
+Compliance,4
 Scalability,4
 Security,3
 Interpretability,4
+Fairness,2

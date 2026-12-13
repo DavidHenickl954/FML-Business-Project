@@ -4,4 +4,3 @@ numpy==2.5.0
 pandas==3.0.4
 scikit-learn==1.9.1
 seaborn==0.13.2
-flwr[simulation]==1.46.0

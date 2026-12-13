@@ -1,0 +1,7 @@
+bank,model,test_rows,accuracy,balanced_accuracy,precision,recall,f1,auc
+Bank A,Logistic Regression,34599,0.813,0.791,0.752,0.713,0.732,0.89
+Bank A,Gradient Boosting,34599,0.832,0.81,0.786,0.73,0.757,0.911
+Bank B,Logistic Regression,49731,0.84,0.719,0.71,0.496,0.584,0.883
+Bank B,Gradient Boosting,49731,0.864,0.754,0.778,0.555,0.648,0.91
+Bank C,Logistic Regression,21914,0.876,0.714,0.735,0.464,0.569,0.894
+Bank C,Gradient Boosting,21914,0.894,0.747,0.808,0.52,0.633,0.917
