@@ -1,4 +1,4 @@
 Approach,AUC,Privacy
 Centralized LR,0.8929995796220238,2
-FL real banks (FedAvg),0.8912955333872957,4
+FL real banks (FedAvg),0.8912955339954604,4
 FL + SecAgg + DP (target),,5

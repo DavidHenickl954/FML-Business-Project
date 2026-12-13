@@ -1,4 +1,4 @@
-bank,merkmal,gruppe,anzahl,echter_anteil_50K,recall,anteil_vorhergesagt_50K
+bank,attribute,group,n,actual_rate_50K,recall,predicted_rate_50K
 BankA,gender,Male,22486,0.433,0.755,0.44
 BankA,gender,Female,11960,0.218,0.59,0.168
 BankA,race,White,28908,0.376,0.727,0.364

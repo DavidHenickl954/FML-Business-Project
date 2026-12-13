@@ -238,7 +238,7 @@ def create_strategy(
 
 
 # ============================================================
-# Run Simulation (Flower 1.44)
+# Run Simulation
 # ============================================================
 
 def run_fedavg(
@@ -281,8 +281,7 @@ def run_fedavg(
         "roc_auc": [],
     }
 
-    # NEU: hier merken wir uns die Gewichte des globalen Modells
-    # nach der letzten Runde (wird in evaluate_fn befuellt)
+    # Global model weights after the last round (filled in evaluate_fn)
     final_parameters = {}
 
     # --------------------------------------------------
@@ -307,7 +306,7 @@ def run_fedavg(
         model.intercept_ = parameters[1]
         model.classes_ = np.array([0, 1])
 
-        # NEU: aktuelle globale Gewichte sichern (die letzte Runde ueberschreibt die vorherigen)
+        # Keep the current global weights; the last round overwrites earlier ones
         final_parameters["coef"] = parameters[0].copy()
         final_parameters["intercept"] = parameters[1].copy()
 
@@ -389,9 +388,7 @@ def run_fedavg(
 
         fraction_evaluate=1.0,
 
-        # GEAENDERT: vorher stand hier len(clients). Dann trainieren IMMER alle
-        # Clients, egal was fraction_fit sagt (Flower nimmt das Maximum aus beidem).
-        # So wird fraction_fit=0.5 wirklich zu "die Haelfte der Clients pro Runde".
+        # Derived from fraction_fit; Flower samples max(fraction_fit * n, min_fit_clients)
         min_fit_clients=max(1, int(len(clients) * fraction_fit)),
 
         min_evaluate_clients=len(clients),
@@ -448,7 +445,7 @@ def run_fedavg(
         metrics_history
     )
 
-    # NEU: fertiges globales Modell zurueckgeben
+    # Final global model weights
     history.final_parameters = final_parameters
 
     return history
