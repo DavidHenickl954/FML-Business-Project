@@ -1,0 +1,4 @@
+scenario,accuracy,recall,f1,auc
+federated with small Bank C,0.87,0.454,0.561,0.899
+"local, 500 customers only",0.858,0.465,0.543,0.877
+Bank A model handed over (no FL),0.87,0.468,0.568,0.9
