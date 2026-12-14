@@ -64,7 +64,7 @@ The dataset was provided already split into three cooperating banks:
 | Bank A | 226,456 | 172,227 | 35.8 % |
 | Bank B | 402,923 | 277,678 | 23.1 % |
 | Bank C | 170,620 | 140,525 | 18.3 % |
-| **Total** | **800,000** | **590,430** | **25.7 %** |
+| **Total** | **799,999** | **590,430** | **25.7 %** |
 
 The banks differ mainly in education level (Bank A: mostly academics, Bank C: mostly lower education), so the data is **not** identically distributed across banks (non-IID).
 
@@ -297,7 +297,7 @@ All data pooled in one place (notebook 02, 106,244 test customers).
 | F1 | 0.654 |
 | ROC-AUC | 0.893 |
 
-For comparison, the best centralized model (Gradient Boosting) reached ROC-AUC 0.915 and F1 0.699, but cannot be trained with FedAvg in its current form.
+For comparison, the best centralized model (Gradient Boosting) reached ROC-AUC 0.915 and F1 0.699. It cannot be trained with FedAvg in its current form, but each bank can train it on its own data (see the real-bank comparison below).
 
 ---
 
@@ -350,6 +350,9 @@ Comparison on the same test sets (ROC-AUC):
 | Local (own bank only) | 0.889 | 0.886 | 0.900 |
 | Centralized (all data pooled) | 0.889 | 0.886 | 0.900 |
 | Federated (FedAvg) | 0.889 | 0.885 | 0.900 |
+| Local gradient boosting (own bank only) | 0.909 | 0.909 | 0.920 |
+
+Gradient boosting trained by each bank on its own data is about 0.02 ROC-AUC better than the federated logistic regression (mean 0.912 vs. 0.891; F1 0.681 vs. 0.632), without any exchange of data or models. Federated boosting was not tested.
 
 ---
 
@@ -361,6 +364,9 @@ Bank C reduced to only 500 customers, evaluated on Bank C's test set, 3 random r
 |----------|---------:|-------:|---:|--------:|
 | Local, 500 customers only | 0.858 | 0.465 | 0.543 | 0.877 (0.870–0.883) |
 | Federated with Bank A and B | 0.870 | 0.454 | 0.561 | 0.899 |
+| Bank A's local model handed over (no FL) | 0.870 | 0.468 | 0.568 | 0.900 |
+
+FedAvg weights clients by size, so the small bank contributes about 0.1 % to the global model. A model trained by Bank A alone works equally well for the small bank. Recall at the 0.5 threshold does not improve through FL; the gain is in ranking quality (ROC-AUC).
 
 ---
 
@@ -368,7 +374,7 @@ Bank C reduced to only 500 customers, evaluated on Bank C's test set, 3 random r
 
 Federated Learning achieved performance practically identical to centralized training (ROC-AUC 0.891 vs. 0.893) while keeping customer records local. Non-IID data (age, label skew, real banks) reduced ROC-AUC by at most 0.002.
 
-For banks of the size of A, B and C, a model trained on the bank's own data is already as good as the federated model. The clear benefit of FL appears for **small banks**: with only 500 customers, joining the federation raises ROC-AUC from about 0.877 to 0.899.
+For banks of the size of A, B and C, a model trained on the bank's own data is already as good as the federated model, and local gradient boosting is about 0.02 ROC-AUC better. A **small bank** with only 500 customers improves from about 0.877 to 0.899 by joining the federation, but reaches the same level (0.900) with a model handed over by a large bank. In this data the federated model is therefore not the most accurate option; its advantages are explainability, one jointly owned model and data standard, and a usable model for small partners without any bank handing over data.
 
 ---
 
@@ -551,7 +557,8 @@ Malicious participants may manipulate updates.
 - Differential Privacy not implemented
 - Simulation performed on a single machine
 - Shared preprocessing pipeline (the encoder is fitted on the combined training data; in a real deployment the banks must agree on categories and scaling beforehand)
-- Only a linear model is federated; Gradient Boosting (ROC-AUC 0.915) was only trained centrally
+- Only a linear model is federated; Gradient Boosting was trained centrally (ROC-AUC 0.915) and locally per bank (0.909–0.920) and is more accurate than the federated model
+- The small-bank benefit was not separated from simple model sharing: a model handed over by Bank A performs the same
 
 ---
 
@@ -650,7 +657,7 @@ The following metrics should be monitored continuously:
 
 The Federated Learning solution successfully demonstrated that collaborative model training across institutions is possible without sharing raw customer records.
 
-The model achieved performance practically identical to centralized training (ROC-AUC 0.891 vs. 0.893). The strongest business case is for smaller institutions: a bank with only 500 customers improves from ROC-AUC 0.877 to 0.899 by joining the federation.
+The model achieved performance practically identical to centralized training (ROC-AUC 0.891 vs. 0.893). It is not the most accurate option: gradient boosting trained by each bank alone reaches about 0.02 higher ROC-AUC. The case for the federated model rests on explainability, joint ownership and smaller institutions: a bank with only 500 customers improves from ROC-AUC 0.877 to 0.899 by joining the federation (0.900 with a model handed over by Bank A).
 
 For production deployment, Secure Aggregation, Differential Privacy, and fairness monitoring should be added before operational use.
 
@@ -661,3 +668,4 @@ For production deployment, Secure Aggregation, Differential Privacy, and fairnes
 | Version | Date | Description |
 |-----------|------------|-------------|
 | 1.0 | 13.12.2026 | Initial project release (results from notebooks 01–08) |
+| 1.1 | 14.12.2026 | Added local gradient boosting and model hand-over as comparisons (notebook 07) |
