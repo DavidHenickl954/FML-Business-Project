@@ -1,11 +1,17 @@
-# FML Business Project – Federated Learning PoC für die Pilot-Bank
+# FML Business Project – Federated Learning PoC for the Pilot Bank
 
-Vorhersage „income > 50K“ (finanzielle Gesundheit) auf den Daten von Bank A, B und C,
-mit Federated Learning (Flower, FedAvg) im Vergleich zu lokalem und zentralem Training.
+> **Note:** The submitted version of this project is on branch **`Final`**. The `main` branch contains an earlier state and is not part of the submission.
+
+Prediction of "income > 50K" (financial health) on the data of Bank A, B and C,
+using Federated Learning (Flower, FedAvg) compared with local and centralized training.
 
 ## Installation (Python 3.12)
 
 ```bash
+git clone https://github.com/DavidHenickl954/FML-Business-Project.git
+cd FML-Business-Project
+git checkout Final
+
 # Windows
 py -3.12 -m venv .venv
 .venv\Scripts\activate
@@ -16,35 +22,35 @@ source .venv/bin/activate
 
 pip install -r requirements.txt
 ```
-In VS Code im Notebook rechts oben den Kernel `.venv` auswählen.
+In VS Code, select the `.venv` kernel in the top right corner of the notebook.
 
-## Ausführen
+## How to run
 
-Notebooks in dieser Reihenfolge mit „Run All“ starten:
+Run the notebooks in this order using "Run All":
 
-| Nr. | Notebook | Inhalt | Laufzeit ca. |
+| No. | Notebook | Content | Approx. runtime |
 |---|---|---|---|
-| 01 | Data Understanding | Datenqualität, Unterschiede zwischen den Banken | < 1 Min. |
-| 02 | Centralized Baseline | LR, Random Forest, Gradient Boosting zentral | 1–3 Min. |
-| 03 | FL IID | FedAvg mit 2–20 gleich verteilten Clients | 2 Min. |
-| 04 | FL Non-IID | FedAvg mit extrem ungleichen Clients | 2 Min. |
-| 05 | Privacy & Security | Bedrohungsmodell, DSGVO, Risiken | < 1 Min. |
-| 06 | Hyperparameter | lokale Epochen, Client-Anteil, Runden | 3 Min. |
-| 07 | FL Real Banks | Bank A/B/C als Clients, kleine Bank, Fairness | 2 Min. |
-| 08 | Final Recommendation | Zusammenfassung und Empfehlung | < 1 Min. |
+| 01 | Data Understanding | Data quality, differences between the banks | < 1 min |
+| 02 | Centralized Baseline | LR, Random Forest, Gradient Boosting (centralized) | 1–3 min |
+| 03 | FL IID | FedAvg with 2–20 equally distributed clients | 2 min |
+| 04 | FL Non-IID | FedAvg with highly unequal clients | 2 min |
+| 05 | Privacy & Security | Threat model, GDPR, risks | < 1 min |
+| 06 | Hyperparameters | Local epochs, client fraction, rounds | 3 min |
+| 07 | FL Real Banks | Bank A/B/C as clients, small bank, fairness | 2 min |
+| 08 | Final Recommendation | Summary and recommendation | < 1 min |
 
-Ergebnisse landen in `results/`.
+Results are saved to `results/`.
 
-## Ordner
+## Folder structure
 
 ```
-data/       Rohdaten der drei Banken (CSV)
-src/        wiederverwendbarer Code (Vorverarbeitung, FL, Fairness, Erklärbarkeit)
-notebooks/  Analyse Schritt für Schritt (01–08)
-results/    Ergebnis-Tabellen (CSV)
+data/       Raw data of the three banks (CSV)
+src/        Reusable code (preprocessing, FL, fairness, explainability)
+notebooks/  Step-by-step analysis (01–08)
+results/    Result tables (CSV)
 ```
 
-## Wichtigste Ergebnisse
-- FL mit Bank A/B/C erreicht dieselbe Qualität wie ein zentrales Modell (AUC ca. 0,89–0,90 je Bank), ohne dass Kundendaten die Bank verlassen.
-- Eine kleine Bank (500 Kunden) profitiert deutlich von FL.
-- Fairness-Lücke: hohe Einkommen von Frauen werden seltener erkannt als von Männern (Bank A: Recall 0,59 vs. 0,76).
+## Key results
+- FL with Bank A/B/C reaches the same quality as a centralized model (AUC approx. 0.89–0.90 per bank), without customer data leaving the bank.
+- A small bank (500 customers) benefits clearly from FL.
+- Fairness gap: high incomes of women are recognized less often than those of men (Bank A: recall 0.59 vs. 0.76).
