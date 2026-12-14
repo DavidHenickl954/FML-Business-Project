@@ -8,7 +8,7 @@
 **Author:** Henickl David  
 **Framework:** Flower 1.46 (FedAvg), scikit-learn  
 **Institution:** FH St. Pölten  
-**Code / results:** branch `Redesign01`, notebooks 01–08, `results/*.csv`
+**Code / results:** branch `Final`, notebooks 01–08, `results/*.csv`
 
 ---
 
@@ -152,7 +152,7 @@ After encoding, the model works with 107 numeric input columns.
 
 ### Train/Test Split
 
-80 % training, 20 % test, stratified by income, `random_state=42`. In the real-bank setup (notebook 08) each bank is split separately, so every bank keeps its own test set.
+80 % training, 20 % test, stratified by income, `random_state=42`. In the real-bank setup (notebook 07) each bank is split separately, so every bank keeps its own test set.
 
 ---
 
@@ -330,7 +330,7 @@ With 2, 5, 10 and 20 clients ROC-AUC stays at 0.892 (differences below 0.001): t
 
 ## Federated Learning (Real Banks)
 
-Bank A, B and C as the three FL clients, each evaluated on its own test set (notebook 08).
+Bank A, B and C as the three FL clients, each evaluated on its own test set (notebook 07).
 
 | Metric | Bank A | Bank B | Bank C | Mean |
 |---------|-------:|-------:|-------:|-----:|
@@ -355,7 +355,7 @@ Comparison on the same test sets (ROC-AUC):
 
 ## Small-Bank Scenario
 
-Bank C reduced to only 500 customers, evaluated on Bank C's test set, 3 random repetitions (notebook 08).
+Bank C reduced to only 500 customers, evaluated on Bank C's test set, 3 random repetitions (notebook 07).
 
 | Training | Accuracy | Recall | F1 | ROC-AUC |
 |----------|---------:|-------:|---:|--------:|
@@ -401,7 +401,7 @@ Proportion classified as income >50K.
 
 The model identified high-income customers more reliably in some demographic groups than others.
 
-Federated model, real banks, gender (notebook 08):
+Federated model, real banks, gender (notebook 07):
 
 | Bank | Recall Men | Recall Women | Gap (Equal Opportunity Difference) | Predicted >50K Men | Predicted >50K Women |
 |------|----------:|-------------:|------:|------:|------:|
@@ -440,7 +440,7 @@ The model provides feature-level explanations through logistic regression coeffi
 
 ## Most Influential Features
 
-Largest coefficients of the federated model (notebook 08):
+Largest coefficients of the federated model (notebook 07):
 
 | Feature | Weight | Effect on P(>50K) |
 |---------|-------:|-------------------|

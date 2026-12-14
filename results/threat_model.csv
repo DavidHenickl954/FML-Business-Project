@@ -3,4 +3,4 @@ Data breach at central storage,High (central) / Low (FL),Federated learning: dat
 Gradient leakage / model inversion,Medium,Secure aggregation
 Model poisoning,Medium,"Robust aggregation, client authentication"
 Membership inference,Medium,Differential privacy
-Unfair model (bias),Medium,Fairness monitoring per group (see notebook 08)
+Unfair model (bias),Medium,Fairness monitoring per group (see notebook 07)
